@@ -1,10 +1,123 @@
+# WhatsApp Bulk Sender - Comprehensive .gitignore
+# This file ensures sensitive data and build artifacts are not committed to version control
+
+# Dependencies
 node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Build outputs and distribution
+dist/
+build/
+*.tsbuildinfo
+
+# Environment variables and configuration
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# WhatsApp session data (HIGHLY Sensitive)
 auth_session/
+auth_sessions/
 mydata/
+*.session
+
+# Contact data and Excel files (User data)
 contacts.xlsx
 contacts_to_message.xlsx
 contacts_to_message copy.xlsx
 contacts copy.xlsx
+*.xlsx
+*.xls
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+
+# nyc test coverage
+.nyc_output
+
+# Logs
+logs
+*.log
+
+# Temporary files
+tmp/
+temp/
+.tmp/
+.temp/
 ~$*
+*.tmp
+*.temp
+
+# OS generated files
 .DS_Store
-/auth_sessions
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Docker
+.dockerignore
+
+# Cache
+.cache/
+.parcel-cache/
+
+# Testing
+.jest/
+
+# TypeScript
+*.d.ts.map
+
+# Vite
+.vite/
+
+# Socket.io session files
+*.socket
+
+# QR code images (temporary)
+qr-*.png
+qr-*.jpg
+qr-*.jpeg
+
+# User uploaded media
+uploads/
+public/uploads/
+media/
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Lock files (keep package-lock.json but ignore others)
+yarn.lock
+pnpm-lock.yaml
+
+# Local development
+.local/
+
+# Production artifacts
+*.tgz
+*.tar.gz

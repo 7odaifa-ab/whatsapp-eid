@@ -1,3 +1,19 @@
+/**
+ * WhatsApp Bulk Sender - Main Server Entry Point
+ * 
+ * This is the primary server file for the WhatsApp Bulk Sender application.
+ * It handles HTTP requests, WebSocket connections, and serves the React frontend.
+ * 
+ * Stack: Node.js + Express + TypeScript + Socket.io + WhatsApp Web API
+ * 
+ * Features:
+ * - RESTful API endpoints for WhatsApp operations
+ * - Real-time WebSocket communication for live updates
+ * - Static file serving for React frontend
+ * - Contact management and message sending
+ * - Session management for WhatsApp connections
+ */
+
 import express from 'express';
 import type { Request, Response } from 'express';
 import http from 'http';
@@ -14,19 +30,23 @@ import {
   updateMany,
 } from './whatsappService';
 
+// Initialize Express application and HTTP server
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 const PORT = Number(process.env.PORT || 3000);
 
-app.use(express.json({ limit: '10mb' }));
-app.use('/assets', express.static(path.resolve('dist/assets')));
-app.use(express.static(path.resolve('dist/client')));
+// Middleware configuration
+app.use(express.json({ limit: '10mb' })); // Parse large JSON payloads (Excel files)
+app.use('/assets', express.static(path.resolve('dist/assets'))); // Serve static assets
+app.use(express.static(path.resolve('dist/client'))); // Serve React frontend
 
+// Health check endpoint - useful for monitoring and Docker health checks
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({ ok: true, mode: 'typescript-migration' });
 });
 
+// Contacts API endpoint - retrieves all WhatsApp contacts for a session
 app.get('/api/contacts', (req: Request, res: Response) => {
   const sessionId = String(req.query.sid || '');
   if (!sessionId) {
@@ -81,7 +101,15 @@ app.post('/api/send', async (req: Request, res: Response) => {
 
 app.post('/api/name-preview', (req: Request, res: Response) => {
   const names = Array.isArray(req.body?.names) ? req.body.names : [];
-  const results = names.map((name: string) => ({ original: name, processed: nameProcessor.processName(name) }));
+  const options = req.body?.options || {};
+  const results = names.map((name: string) => {
+    const processed = nameProcessor.processName(name, options);
+    return {
+      original: name,
+      processed,
+      accepted: Boolean(processed),
+    };
+  });
   res.json({ results });
 });
 
