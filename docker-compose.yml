@@ -1,0 +1,13 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    volumes:
+      - ./auth_sessions:/app/auth_sessions
+      - ./name-config.json:/app/name-config.json:ro
+    restart: unless-stopped

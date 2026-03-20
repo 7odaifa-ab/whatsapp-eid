@@ -54,6 +54,8 @@ export default function App() {
   const [sessionId] = useState(() => getSessionId());
   const [activeStep, setActiveStep] = useState<Step>(1);
   const [connected, setConnected] = useState(false);
+  const [syncCount, setSyncCount] = useState(0);
+  const [syncDone, setSyncDone] = useState(false);
   const [qr, setQr] = useState<string | null>(null);
   const [contacts, setContacts] = useState<Contact[]>(() => safeJson(localStorage.getItem(CONTACTS_KEY), []));
   const [search, setSearch] = useState('');
@@ -71,21 +73,25 @@ export default function App() {
     s.emit('connect-wa', { sessionId });
     s.on('qr', (data: string) => setQr(data));
     s.on('status', (data: { connected: boolean }) => setConnected(data.connected));
-    s.on('sync-progress', async () => {
-      const res = await fetch(`/api/contacts?sid=${sessionId}`);
-      const data = await res.json();
-      if (Array.isArray(data.contacts)) {
-        const existing = Object.fromEntries(contacts.map((c) => [c.chat_id, c]));
-        const merged = data.contacts.map((c: any) => ({
-          id: c.id,
-          phone: c.phone,
-          name: c.name,
-          chat_id: c.chat_id,
-          custom_name: existing[c.chat_id]?.custom_name || '',
-          included: existing[c.chat_id]?.included ?? true,
-        }));
-        setContacts(merged);
-      }
+    s.on('sync-progress', (payload: { count?: number; done?: boolean }) => {
+      if (typeof payload?.count === 'number') setSyncCount(payload.count);
+      if (typeof payload?.done === 'boolean') setSyncDone(payload.done);
+      void (async () => {
+        const response = await fetch(`/api/contacts?sid=${sessionId}`);
+        const contactData = await response.json();
+        if (Array.isArray(contactData.contacts)) {
+          const existing = Object.fromEntries(contacts.map((c) => [c.chat_id, c]));
+          const merged = contactData.contacts.map((c: any) => ({
+            id: c.id,
+            phone: c.phone,
+            name: c.name,
+            chat_id: c.chat_id,
+            custom_name: existing[c.chat_id]?.custom_name || '',
+            included: existing[c.chat_id]?.included ?? true,
+          }));
+          setContacts(merged);
+        }
+      })();
     });
     return () => {
       s.disconnect();
@@ -173,6 +179,21 @@ export default function App() {
     XLSX.writeFile(wb, 'contacts.xlsx');
   }
 
+  async function logout() {
+    await fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: sessionId }) });
+    localStorage.removeItem(CONTACTS_KEY);
+    localStorage.removeItem(TEMPLATE_KEY);
+    localStorage.removeItem(IMAGE_KEY);
+    localStorage.removeItem(SESSION_ID_KEY);
+    setContacts([]);
+    setTemplate(TEMPLATES[0]);
+    setImage(null);
+    setQr(null);
+    setConnected(false);
+    setSyncCount(0);
+    setSyncDone(false);
+  }
+
   const stepClass = (step: Step) => activeStep === step ? 'step active' : 'step';
 
   return (
@@ -182,7 +203,10 @@ export default function App() {
           <p className="eyebrow">TypeScript + React migration</p>
           <h1>WhatsApp Bulk Sender</h1>
         </div>
-        <span className="badge">{connected ? 'Connected' : 'Disconnected'}</span>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <span className="badge">{connected ? 'Connected' : 'Disconnected'}</span>
+          <button className="step" onClick={logout}>Logout</button>
+        </div>
       </header>
 
       <section className="card">
@@ -198,6 +222,7 @@ export default function App() {
           <div>
             <h2>Connect</h2>
             {qr ? <img src={qr} alt="QR" style={{ maxWidth: 260 }} /> : <p className="muted">Waiting for QR code...</p>}
+            <p className="muted">Sync: <b>{syncCount}</b> contacts {syncDone ? '(done)' : '(in progress)'}</p>
             <button className="step active" onClick={loadContacts}>Load Contacts</button>
           </div>
         )}
@@ -213,6 +238,7 @@ export default function App() {
               <label className="step" style={{ cursor: 'pointer' }}>Import Excel<input type="file" accept=".xlsx,.xls" hidden onChange={handleImportExcel} /></label>
             </div>
             <div className="contact-count">Showing <b>{filteredContacts.length}</b> of {contacts.length}</div>
+            <p className="muted">Named: <b>{contacts.filter((c) => c.custom_name).length}</b></p>
             <div className="table-wrap">
               <table>
                 <thead><tr><th>Include</th><th>#</th><th>Phone</th><th>Name</th><th>Custom</th></tr></thead>
@@ -247,6 +273,7 @@ export default function App() {
         {activeStep === 3 && (
           <div>
             <h2>Message</h2>
+            <p className="muted">Use <b>{'{{name}}'}</b> in the template to personalize each message.</p>
             <textarea className="template-area" value={template} onChange={(e) => setTemplate(e.target.value)} />
             <div className="toolbar">
               {TEMPLATES.map((tpl) => <button key={tpl} className="step" onClick={() => setTemplate(tpl)}>Template</button>)}
@@ -260,7 +287,7 @@ export default function App() {
         {activeStep === 4 && (
           <div>
             <h2>Send</h2>
-            <p className="muted">Ready: <b>{sendReady.length}</b></p>
+            <p className="muted">Ready: <b>{sendReady.length}</b> · Included: <b>{includedContacts.length}</b></p>
             <button className="step active" onClick={sendTest} disabled={!sendReady.length}>Send test</button>
             <button className="step active" onClick={sendAll} disabled={sending || !sendReady.length}>{sending ? 'Sending...' : 'Send all'}</button>
             <div className="progress-wrap active">

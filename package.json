@@ -12,12 +12,12 @@
     "build:client": "vite build",
     "build:server": "tsc -p tsconfig.server.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "fetch-contacts": "node 1-fetch-contacts.js",
-    "send-messages": "node 2-send-messages.js",
-    "process-names": "node 3-name-processor.js",
-    "advanced-processor": "node 4-advanced-processor.js",
-    "demo-names": "node 4-advanced-processor.js --demo",
-    "name-ui": "node name-processor-ui.js"
+    "fetch-contacts": "node scripts/1-fetch-contacts.js",
+    "send-messages": "node scripts/2-send-messages.js",
+    "process-names": "node scripts/3-name-processor.js",
+    "advanced-processor": "node scripts/4-advanced-processor.js",
+    "demo-names": "node scripts/4-advanced-processor.js --demo",
+    "name-ui": "node scripts/name-processor-ui.js"
   },
   "keywords": [
     "whatsapp",

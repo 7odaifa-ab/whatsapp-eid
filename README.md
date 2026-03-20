@@ -91,12 +91,17 @@ If the contact's custom name is **أبو محمد**, the message becomes:
 
 ```
 whatsapp-bulk-sender/
-├── server.js           # Express + Baileys backend
-├── public/
-│   └── index.html      # Web UI (single page app)
-├── 1-fetch-contacts.js # CLI: fetch contacts to Excel
-├── 2-send-messages.js  # CLI: send messages from Excel
-├── auth_session/       # WhatsApp session (auto-created)
+├── src/                # TypeScript + React app source
+│   ├── server/
+│   ├── shared/
+│   └── App.tsx
+├── scripts/            # Legacy CLI utilities kept for advanced workflows
+├── docs/               # Supporting guides and documentation
+├── legacy/             # Archived pre-rewrite files
+├── public/             # Static assets and older UI assets
+├── auth_sessions/      # WhatsApp session (auto-created)
+├── Dockerfile
+├── docker-compose.yml
 ├── package.json
 └── README.md
 ```

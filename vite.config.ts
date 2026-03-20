@@ -6,6 +6,18 @@ export default defineConfig({
   build: {
     outDir: 'dist/client',
     emptyOutDir: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('react-dom') || id.includes('react')) return 'react-vendor';
+            if (id.includes('socket.io-client')) return 'socket-vendor';
+            if (id.includes('xlsx')) return 'xlsx-vendor';
+            return 'vendor';
+          }
+        },
+      },
+    },
   },
   server: {
     port: 5173,
