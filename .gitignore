@@ -7,3 +7,4 @@ contacts_to_message copy.xlsx
 contacts copy.xlsx
 ~$*
 .DS_Store
+/auth_sessions

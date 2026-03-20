@@ -1,0 +1,40 @@
+{
+  "processing_options": {
+    "extractFirst": true,
+    "arabicOnly": true,
+    "maxLength": null,
+    "removeTitles": true,
+    "capitalize": false
+  },
+  "arabic_patterns": [
+    "^[أ-ي\\s]+$",
+    "\\b(محمد|أحمد|عبدالله|عبدالرحمن|خالد|سعد|عمر|علي|حسن|حسين|إبراهيم|إسماعيل|يوسف|موسى|عيسى|آدم|نوح|داود|سليمان|أيوب|يونس|يعقوب|يحيى|زكريا|هارون|شعيب|لوط|صالح|هود|إدريس|ذو الكفل)\\b",
+    "\\b(فاطمة|خديجة|عائشة|مريم|سارة|هاجر|رقيه|زينب|أسماء|صفية|جويرية|ميمونة|سودة|حفصة|أم سلمة|أم حبيبة|أم المؤمنين)\\b",
+    "\\b(عبد|أبو|أم|بن|بنت)\\s+[أ-ي]"
+  ],
+  "non_arabic_patterns": [
+    "^[a-zA-Z\\s]+$",
+    "\\b(john|mary|david|sarah|michael|james|robert|jennifer|linda|william|richard|patricia|elizabeth|joseph|thomas|charles|christopher|daniel|matthew|anthony|mark|steven|paul|kevin|brian|george|edward|ronald|timothy|jason|jeffrey|ryan|jacob|gary|nicholas|eric|jonathan|stephen|larry|justin|scott|brandon|benjamin|gregory|samuel|frank|raymond|alex|patrick|jack|dennis|jerry|adam|henry|walter|peter|harold|douglas|ethan|carl|tyler|nathan|keith)\\b",
+    "\\d",
+    "[^\\u0600-\\u06FF\\s\\-\\']"
+  ],
+  "titles_to_remove": [
+    "د\\.",
+    "دكتور",
+    "شيخ",
+    "سيد",
+    "سيدة",
+    "أستاذ",
+    "أستاذة",
+    "مهندس",
+    "محام",
+    "دكتوراه",
+    "أبو",
+    "أم",
+    "ال"
+  ],
+  "file_settings": {
+    "input_file": "contacts.xlsx",
+    "output_file": "contacts_processed.xlsx"
+  }
+}

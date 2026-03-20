@@ -179,6 +179,7 @@
     <div class="steps">
       <button class="step-btn active" onclick="showStep(1)"><span class="num">1</span> <span data-i18n="step_connect">الاتصال</span></button>
       <button class="step-btn" onclick="showStep(2)"><span class="num">2</span> <span data-i18n="step_contacts">جهات الاتصال</span></button>
+      <button class="step-btn" onclick="showStep(2.5)"><span class="num">2.5</span> <span data-i18n="step_names">معالجة الأسماء</span></button>
       <button class="step-btn" onclick="showStep(3)"><span class="num">3</span> <span data-i18n="step_message">الرسالة</span></button>
       <button class="step-btn" onclick="showStep(4)"><span class="num">4</span> <span data-i18n="step_send">الإرسال</span></button>
     </div>
@@ -237,6 +238,84 @@
           <tbody id="contact-tbody"></tbody>
         </table>
       </div>
+      <br/>
+      <button class="btn btn-primary" onclick="showStep(2.5)" data-i18n="next_names">التالي: معالجة الأسماء →</button>
+    </div>
+
+    <!-- Step 2.5 - Name Processing -->
+    <div id="step-2.5" class="panel">
+      <div class="panel-title">🔧 <span data-i18n="names_title">معالجة الأسماء تلقائيًا</span></div>
+      
+      <div style="margin-bottom:20px;">
+        <div style="font-size:13px; color:var(--text-dim); margin-bottom:12px;" data-i18n="names_description">املأ حقل "اسمك له" تلقائيًا بناءً على شروط محددة:</div>
+        
+        <!-- Processing Options -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:16px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="extract-first" checked style="width:16px; height:16px;">
+            <span data-i18n="extract_first">استخراج الاسم الأول فقط</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="arabic-only" checked style="width:16px; height:16px;">
+            <span data-i18n="arabic_only">الأسماء العربية فقط</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="remove-titles" checked style="width:16px; height:16px;">
+            <span data-i18n="remove_titles">إزالة الألقاب (دكتور، شيخ، إلخ)</span>
+          </label>
+        </div>
+        
+        <!-- Length Limit -->
+        <div style="margin-bottom:16px;">
+          <label style="display:flex; align-items:center; gap:12px; cursor:pointer;">
+            <input type="checkbox" id="enable-max-length" style="width:16px; height:16px;">
+            <span data-i18n="max_length_label">الحد الأقصى لطول الاسم:</span>
+            <input type="number" id="max-length" min="1" max="20" value="8" disabled style="width:60px; padding:4px 8px; background:var(--input-bg); border:1px solid var(--border); border-radius:4px; color:var(--text);">
+            <span>حروف</span>
+          </label>
+        </div>
+
+        <!-- Test Section -->
+        <div style="background:var(--card); border-radius:8px; padding:12px; margin-bottom:16px; border:1px solid var(--border);">
+          <div style="font-size:14px; font-weight:600; margin-bottom:8px;" data-i18n="test_names">اختبار المعالجة:</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="text" id="test-name" placeholder="محمد أحمد علي" style="padding:8px 12px; background:var(--input-bg); border:1px solid var(--border); border-radius:6px; color:var(--text); min-width:150px;">
+            <button class="btn btn-secondary btn-sm" onclick="testNameProcessing()" data-i18n="test_btn">اختبار</button>
+            <span id="test-result" style="font-size:13px; color:var(--green); font-weight:500;"></span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="processAllNames()" data-i18n="process_all_btn">🚀 معالجة جميع الأسماء</button>
+          <button class="btn btn-secondary btn-sm" onclick="previewProcessing()" data-i18n="preview_btn">👀 معاينة التغييرات</button>
+          <button class="btn btn-secondary btn-sm" onclick="toggleLivePreview()" id="live-preview-btn">👁️ معاينة مباشرة</button>
+          <button class="btn btn-danger btn-sm" onclick="clearAllNames()" data-i18n="clear_all_btn">🗑️ مسح الكل</button>
+        </div>
+      </div>
+
+      <!-- Preview Results -->
+      <div id="name-preview" style="display:none;">
+        <div class="panel-title" style="margin-bottom:12px;">👀 <span data-i18n="preview_changes">معاينة التغييرات</span></div>
+        <div class="table-wrap" style="max-height:300px;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:50px">#</th>
+                <th data-i18n="th_original_name">الاسم الأصلي</th>
+                <th data-i18n="th_processed_name">الاسم المعالج</th>
+                <th data-i18n="th_status">الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="preview-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:10px;">
+          <button class="btn btn-primary" onclick="applyProcessing()" data-i18n="apply_changes">تطبيق التغييرات</button>
+          <button class="btn btn-secondary" onclick="closePreview()" data-i18n="cancel">إلغاء</button>
+        </div>
+      </div>
+
       <br/>
       <button class="btn btn-primary" onclick="goToMessage()" data-i18n="next_message">التالي: كتابة الرسالة →</button>
     </div>
@@ -345,7 +424,7 @@ const I18N = {
   ar: {
     title: "مرسل رسائل واتساب",
     connected: "متصل", disconnected: "غير متصل",
-    step_connect: "الاتصال", step_contacts: "جهات الاتصال", step_message: "الرسالة", step_send: "الإرسال",
+    step_connect: "الاتصال", step_contacts: "جهات الاتصال", step_names: "معالجة الأسماء", step_message: "الرسالة", step_send: "الإرسال",
     connect_title: "اربط حساب واتساب", qr_waiting: "في انتظار رمز QR...",
     qr_instructions: '<b>1.</b> افتح واتساب على جوالك<br/><b>2.</b> اضغط <b>القائمة ⋮</b> ← <b>الأجهزة المرتبطة</b><br/><b>3.</b> اضغط <b>ربط جهاز</b><br/><b>4.</b> امسح رمز QR',
     connected_syncing: "متصل! جاري مزامنة جهات الاتصال...",
@@ -356,6 +435,24 @@ const I18N = {
     export_excel: "تصدير Excel", import_excel: "استيراد Excel",
     th_include: "تضمين", th_phone: "الجوال", th_name: "الاسم", th_custom_name: "اسمك له",
     custom_name_ph: "كيف تناديه...",
+    next_names: "التالي: معالجة الأسماء →",
+    names_title: "معالجة الأسماء تلقائيًا",
+    names_description: "املأ حقل \"اسمك له\" تلقائيًا بناءً على شروط محددة:",
+    extract_first: "استخراج الاسم الأول فقط",
+    arabic_only: "الأسماء العربية فقط",
+    remove_titles: "إزالة الألقاب (دكتور، شيخ، إلخ)",
+    max_length_label: "الحد الأقصى لطول الاسم:",
+    test_names: "اختبار المعالجة:",
+    test_btn: "اختبار",
+    process_all_btn: "🚀 معالجة جميع الأسماء",
+    preview_btn: "👀 معاينة التغييرات",
+    clear_all_btn: "🗑️ مسح الكل",
+    preview_changes: "معاينة التغييرات",
+    th_original_name: "الاسم الأصلي",
+    th_processed_name: "الاسم المعالج",
+    th_status: "الحالة",
+    apply_changes: "تطبيق التغييرات",
+    cancel: "إلغاء",
     next_message: "التالي: كتابة الرسالة →",
     contact_count: (shown, total, inc, named) => `عرض <b>${shown}</b> من ${total} جهة اتصال · <b>${inc}</b> مضمنة · <b>${named}</b> مسماة`,
     message_title: "قالب الرسالة",
@@ -381,7 +478,7 @@ const I18N = {
   en: {
     title: "WhatsApp Bulk Sender",
     connected: "Connected", disconnected: "Disconnected",
-    step_connect: "Connect", step_contacts: "Contacts", step_message: "Message", step_send: "Send",
+    step_connect: "Connect", step_contacts: "Contacts", step_names: "Name Processing", step_message: "Message", step_send: "Send",
     connect_title: "Connect your WhatsApp", qr_waiting: "Waiting for QR code...",
     qr_instructions: '<b>1.</b> Open WhatsApp on your phone<br/><b>2.</b> Tap <b>Menu ⋮</b> → <b>Linked Devices</b><br/><b>3.</b> Tap <b>Link a Device</b><br/><b>4.</b> Scan this QR code',
     connected_syncing: "Connected! Syncing contacts...",
@@ -392,6 +489,24 @@ const I18N = {
     export_excel: "Export Excel", import_excel: "Import Excel",
     th_include: "Include", th_phone: "Phone", th_name: "Name", th_custom_name: "Custom Name",
     custom_name_ph: "How you call them...",
+    next_names: "Next: Process Names →",
+    names_title: "Automatic Name Processing",
+    names_description: "Fill the \"Custom Name\" field automatically based on specific conditions:",
+    extract_first: "Extract first name only",
+    arabic_only: "Arabic names only",
+    remove_titles: "Remove titles (Doctor, Sheikh, etc.)",
+    max_length_label: "Maximum name length:",
+    test_names: "Test Processing:",
+    test_btn: "Test",
+    process_all_btn: "🚀 Process All Names",
+    preview_btn: "👀 Preview Changes",
+    clear_all_btn: "🗑️ Clear All",
+    preview_changes: "Preview Changes",
+    th_original_name: "Original Name",
+    th_processed_name: "Processed Name",
+    th_status: "Status",
+    apply_changes: "Apply Changes",
+    cancel: "Cancel",
     next_message: "Next: Write Message →",
     contact_count: (shown, total, inc, named) => `Showing <b>${shown}</b> of ${total} contacts · <b>${inc}</b> included · <b>${named}</b> named`,
     message_title: "Message Template",
@@ -584,9 +699,22 @@ function showStep(n) {
   document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".step-btn").forEach(b => b.classList.remove("active"));
   document.getElementById("step-" + n).classList.add("active");
-  document.querySelectorAll(".step-btn")[n - 1].classList.add("active");
+  
+  // Handle the step button activation for 2.5
+  let buttonIndex;
+  if (n === 2.5) {
+    buttonIndex = 2; // Third button (0-indexed)
+  } else if (n > 2.5) {
+    buttonIndex = n; // Shifted by one due to 2.5 step
+  } else {
+    buttonIndex = n - 1;
+  }
+  
+  document.querySelectorAll(".step-btn")[buttonIndex].classList.add("active");
+  
   // Refresh data when navigating to each step
   if (n === 2 && contacts.length > 0) renderContacts();
+  if (n === 2.5 && contacts.length > 0) renderContacts(); // Also refresh contacts for name processing
   if (n === 3) { renderTemplateCards(); updatePreview(); }
   if (n === 4) refreshSendStep();
 }
@@ -799,6 +927,318 @@ function removeImage() {
   LS.remove("image"); LS.set("galleryIdx", -1);
   hidePreview(); renderGallery();
 }
+
+// ═══════════════════════════════
+// Step 2.5: Name Processing
+// ═══════════════════════════════
+// Arabic name patterns and processing functions
+const ARABIC_PATTERNS = [
+  /^[أ-ي\s]+$/, // Only Arabic letters and spaces
+  /\b(محمد|أحمد|عبدالله|عبدالرحمن|خالد|سعد|عمر|علي|حسن|حسين|إبراهيم|إسماعيل|يوسف|موسى|عيسى|آدم|نوح|داود|سليمان|أيوب|يونس|يعقوب|يحيى|زكريا|هارون|شعيب|لوط|صالح|هود|إدريس|ذو الكفل)/i,
+  /\b(فاطمة|خديجة|عائشة|مريم|سارة|هاجر|رقيه|زينب|أسماء|صفية|جويرية|ميمونة|سودة|حفصة|أم سلمة|أم حبيبة|أم المؤمنين)/i,
+  /\b(عبد|أبو|أم|بن|بنت)\s+[أ-ي]/i // Common Arabic name prefixes
+];
+
+const NON_ARABIC_PATTERNS = [
+  /^[a-zA-Z\s]+$/, // Only Latin letters
+  /\b(john|mary|david|sarah|michael|james|robert|jennifer|linda|william|richard|patricia|elizabeth|joseph|thomas|charles|christopher|daniel|matthew|anthony|mark|steven|paul|kevin|brian|george|edward|ronald|timothy|jason|jeffrey|ryan|jacob|gary|nicholas|eric|jonathan|stephen|larry|justin|scott|brandon|benjamin|gregory|samuel|frank|raymond|alex|patrick|jack|dennis|jerry|adam|henry|walter|peter|harold|douglas|ethan|carl|tyler|nathan|keith)/i,
+  /\d/, // Contains numbers
+  /[^\u0600-\u06FF\s\-\']/ // Contains non-Arabic special characters
+];
+
+const TITLES_TO_REMOVE = [
+  'د.', 'دكتور', 'شيخ', 'سيد', 'سيدة', 'أستاذ', 'أستاذة', 'مهندس', 'محام', 'دكتوراه', 'أبو', 'أم', 'ال'
+];
+
+function isArabicName(name) {
+  if (!name || typeof name !== 'string') return false;
+  const cleanName = name.trim();
+  const isArabic = ARABIC_PATTERNS.some(pattern => pattern.test(cleanName));
+  const hasNonArabic = NON_ARABIC_PATTERNS.some(pattern => pattern.test(cleanName));
+  return isArabic && !hasNonArabic;
+}
+
+function extractFirstName(fullName) {
+  if (!fullName || typeof fullName !== 'string') return '';
+  const cleanName = fullName.trim();
+  const nameWithoutPrefix = cleanName.replace(/^(أبو|أم|ال|الدكتور|الشيخ|السيد|السيدة)\s+/i, '');
+  const parts = nameWithoutPrefix.split(/\s+/);
+  return parts[0] || '';
+}
+
+function processName(fullName, options = {}) {
+  const {
+    extractFirst = true,
+    arabicOnly = true,
+    maxLength = null,
+    removeTitles = true,
+    capitalize = false
+  } = options;
+
+  if (!fullName || typeof fullName !== 'string') return '';
+
+  let processedName = fullName.trim();
+
+  // Remove titles if requested
+  if (removeTitles) {
+    const titlesPattern = new RegExp(`^(${TITLES_TO_REMOVE.join('|')})\\s+`, 'i');
+    processedName = processedName.replace(titlesPattern, '');
+  }
+
+  // Check Arabic-only condition
+  if (arabicOnly && !isArabicName(processedName)) {
+    return '';
+  }
+
+  // Extract first name if requested
+  if (extractFirst) {
+    processedName = extractFirstName(processedName);
+  }
+
+  // Apply length limit if specified
+  if (maxLength && processedName.length > maxLength) {
+    processedName = processedName.substring(0, maxLength);
+  }
+
+  // Capitalize if requested (for Arabic, this means proper formatting)
+  if (capitalize && processedName) {
+    processedName = processedName.replace(/\s+/g, ' ').trim();
+  }
+
+  return processedName;
+}
+
+function getProcessingOptions() {
+  const options = {
+    extractFirst: document.getElementById('extract-first').checked,
+    arabicOnly: document.getElementById('arabic-only').checked,
+    removeTitles: document.getElementById('remove-titles').checked,
+    maxLength: null
+  };
+
+  if (document.getElementById('enable-max-length').checked) {
+    options.maxLength = parseInt(document.getElementById('max-length').value);
+  }
+
+  return options;
+}
+
+function testNameProcessing() {
+  const testName = document.getElementById('test-name').value;
+  const options = getProcessingOptions();
+  const result = processName(testName, options);
+  
+  const resultElement = document.getElementById('test-result');
+  if (result) {
+    resultElement.textContent = `→ "${result}"`;
+    resultElement.style.color = 'var(--green)';
+  } else {
+    resultElement.textContent = '→ (مرفوض - لا يطابق الشروط)';
+    resultElement.style.color = 'var(--text-dim)';
+  }
+}
+
+function showLivePreview() {
+  const options = getProcessingOptions();
+  
+  // Add a temporary column to show what would be processed
+  const tbody = document.getElementById('contact-tbody');
+  const rows = tbody.getElementsByTagName('tr');
+  
+  Array.from(rows).forEach((row, index) => {
+    const contact = contacts[index];
+    if (!contact || !contact.name) return;
+    
+    const processed = processName(contact.name, options);
+    const customNameCell = row.cells[4]; // custom_name column
+    const input = customNameCell.querySelector('input');
+    
+    if (input && !input.dataset.originalValue) {
+      // Store original value
+      input.dataset.originalValue = input.value;
+    }
+    
+    if (processed && input) {
+      // Show preview with different style
+      input.style.backgroundColor = 'rgba(37, 211, 102, 0.1)';
+      input.style.border = '1px solid var(--green)';
+      input.value = processed;
+      input.placeholder = `→ ${processed}`;
+    } else if (input) {
+      // Show that it would be rejected
+      input.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+      input.style.border = '1px solid var(--danger)';
+      input.placeholder = '(مرفوض)';
+    }
+  });
+}
+
+function hideLivePreview() {
+  const tbody = document.getElementById('contact-tbody');
+  const rows = tbody.getElementsByTagName('tr');
+  
+  Array.from(rows).forEach((row) => {
+    const customNameCell = row.cells[4];
+    const input = customNameCell.querySelector('input');
+    
+    if (input && input.dataset.originalValue !== undefined) {
+      input.value = input.dataset.originalValue;
+      delete input.dataset.originalValue;
+    }
+    
+    // Reset styling
+    input.style.backgroundColor = '';
+    input.style.border = '';
+    input.placeholder = t('custom_name_ph');
+  });
+}
+
+let livePreviewActive = false;
+
+function toggleLivePreview() {
+  const btn = document.getElementById('live-preview-btn');
+  livePreviewActive = !livePreviewActive;
+  
+  if (livePreviewActive) {
+    showLivePreview();
+    btn.textContent = '👁️‍🗨️ إخفاء المعاينة';
+    btn.style.backgroundColor = 'var(--green)';
+  } else {
+    hideLivePreview();
+    btn.textContent = '👁️ معاينة مباشرة';
+    btn.style.backgroundColor = '';
+  }
+}
+
+function previewProcessing() {
+  const options = getProcessingOptions();
+  const previewData = [];
+  
+  contacts.forEach((contact, index) => {
+    if (!contact.name) return;
+    
+    const processed = processName(contact.name, options);
+    const status = processed ? '✅ سيتم المعالجة' : '❌ سيتم تجاهله';
+    
+    previewData.push({
+      index: index + 1,
+      original: contact.name,
+      processed: processed || '(مرفوض)',
+      status: status
+    });
+  });
+
+  // Show only first 20 in preview
+  const limitedData = previewData.slice(0, 20);
+  
+  const tbody = document.getElementById('preview-tbody');
+  tbody.innerHTML = limitedData.map(item => `
+    <tr>
+      <td>${item.index}</td>
+      <td>${item.original}</td>
+      <td style="color: ${item.processed !== '(مرفوض)' ? 'var(--green)' : 'var(--text-dim)'}">${item.processed}</td>
+      <td>${item.status}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('name-preview').style.display = 'block';
+}
+
+function closePreview() {
+  document.getElementById('name-preview').style.display = 'none';
+}
+
+function applyProcessing() {
+  const options = getProcessingOptions();
+  let processedCount = 0;
+  let skippedCount = 0;
+
+  contacts.forEach((contact) => {
+    if (!contact.name) return; // Process even if custom_name exists to allow updates
+    
+    const processed = processName(contact.name, options);
+    if (processed) {
+      contact.custom_name = processed;
+      processedCount++;
+    } else {
+      skippedCount++;
+    }
+  });
+
+  saveContacts();
+  renderContacts(); // Refresh the table to show updated custom_name values
+  closePreview();
+  
+  alert(`✅ تمت معالجة ${processedCount} اسم\n⏭️ تم تجاهل ${skippedCount} اسم`);
+}
+
+function processAllNames() {
+  if (!confirm('هل أنت متأكد من معالجة جميع الأسماء؟ سيتم استبدال الأسماء المخصصة الموجودة.')) {
+    return;
+  }
+  
+  applyProcessing();
+}
+
+function clearAllNames() {
+  if (!confirm('هل أنت متأكد من مسح جميع الأسماء المخصصة؟')) {
+    return;
+  }
+  
+  contacts.forEach(contact => {
+    contact.custom_name = '';
+  });
+  
+  saveContacts();
+  renderContacts(); // Refresh the table to show cleared values
+  alert('✅ تم مسح جميع الأسماء المخصصة');
+}
+
+// Enable/disable max length input and add live preview
+document.addEventListener('DOMContentLoaded', function() {
+  const enableMaxLength = document.getElementById('enable-max-length');
+  const maxLengthInput = document.getElementById('max-length');
+  
+  if (enableMaxLength && maxLengthInput) {
+    enableMaxLength.addEventListener('change', function() {
+      maxLengthInput.disabled = !this.checked;
+      if (livePreviewActive) showLivePreview(); // Update live preview when setting changes
+    });
+  }
+
+  // Add live preview to all checkboxes
+  const checkboxes = ['extract-first', 'arabic-only', 'remove-titles'];
+  checkboxes.forEach(id => {
+    const checkbox = document.getElementById(id);
+    if (checkbox) {
+      checkbox.addEventListener('change', function() {
+        if (livePreviewActive) showLivePreview();
+      });
+    }
+  });
+
+  // Add live preview to max length input
+  if (maxLengthInput) {
+    maxLengthInput.addEventListener('input', function() {
+      if (livePreviewActive) showLivePreview();
+    });
+  }
+
+  // Hide live preview when leaving the name processing step
+  const originalShowStep = showStep;
+  showStep = function(n) {
+    if (n !== 2.5) {
+      hideLivePreview();
+      livePreviewActive = false;
+      const btn = document.getElementById('live-preview-btn');
+      if (btn) {
+        btn.textContent = '👁️ معاينة مباشرة';
+        btn.style.backgroundColor = '';
+      }
+    }
+    return originalShowStep(n);
+  };
+});
 
 // ═══════════════════════════════
 // Step 4: Send
