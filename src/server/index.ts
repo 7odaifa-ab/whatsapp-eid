@@ -85,7 +85,7 @@ app.post('/api/name-preview', (req: Request, res: Response) => {
   res.json({ results });
 });
 
-app.get('*', (_req: Request, res: Response) => {
+app.get(/^(?!\/api|\/socket\.io).*/, (_req: Request, res: Response) => {
   res.sendFile(path.resolve('dist/client/index.html'));
 });
 

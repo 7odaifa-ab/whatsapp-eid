@@ -2,9 +2,9 @@
   "name": "whatsapp-bulk-sender",
   "version": "1.0.0",
   "description": "Send personalized WhatsApp messages to your contacts with a beautiful web UI",
-  "main": "dist/server.js",
+  "main": "dist/server/index.js",
   "scripts": {
-    "start": "node dist/server.js",
+    "start": "node dist/server/index.js",
     "dev": "concurrently \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "tsx watch src/server/index.ts",
     "dev:client": "vite",

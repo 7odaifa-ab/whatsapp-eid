@@ -69,7 +69,7 @@ app.post('/api/name-preview', (req, res) => {
     const results = names.map((name) => ({ original: name, processed: nameProcessor_1.nameProcessor.processName(name) }));
     res.json({ results });
 });
-app.get('*', (_req, res) => {
+app.get(/^(?!\/api|\/socket\.io).*/, (_req, res) => {
     res.sendFile(path_1.default.resolve('dist/client/index.html'));
 });
 io.on('connection', (socket) => {
